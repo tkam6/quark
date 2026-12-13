@@ -389,8 +389,8 @@ class Intrpr:
                 count[0] += 1
                 sigval = sig.SIGINT if count[0] < 2 else sig.SIGKILL
                 try:
-                    os.kill(child_pid[0], sigval)
-                    ugen.info_Q(f"{"SIGINT" if sigval == sig.SIGINT else "SIGKILL"}ed child with PID {child_pid[0]}")
+                    os.killpg(child_pid[0], sigval)
+                    ugen.info_Q(f"\n{"SIGINT" if sigval == sig.SIGINT else "SIGKILL"}ed child with PID {child_pid[0]}")
                 except ProcessLookupError:
                     pass
 

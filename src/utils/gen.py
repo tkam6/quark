@@ -288,9 +288,12 @@ def set_lgrs(lgrs) -> None:
     _lgrs = lgrs
 
 
-def write(s: str, flush: bool = True) -> None:
-    sys.stdout.write(s)
-    sys.stdout.flush() if flush else None
+def write(*s: str, sep: str = " ", end: str = "", flush: bool = True) -> None:
+    print(*s, sep=sep, end=end, flush=flush)
+
+
+def writeln(*s: str, sep: str = " ", end: str = "\n", flush: bool = True) -> None:
+    print(*s, sep=sep, end=end, flush=flush)
 
 
 def fatal(

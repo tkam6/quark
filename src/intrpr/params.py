@@ -15,7 +15,7 @@ def classi_params(
     str | None,
     tuple[str, ...],
     dict[str, str],
-    tuple[str, ...]
+    tuple[str, ...],
 ] | int:
     args = []
     opts = {}
@@ -27,6 +27,7 @@ def classi_params(
     len_params = len(params)
 
     idx = -1
+    displ = 0
     # Iterate through the parser output
     while idx < len_params - 1:
         idx += 1
@@ -38,7 +39,7 @@ def classi_params(
             # Flags are given more preference
             if param_val in cmd_spec.flags:
                 flags.append(param_val)
-                flag_idxs.append(idx)
+                flag_idxs.append(idx + displ)
             # Then options
             elif param_val in cmd_spec.opts:
                 if idx >= len_params - 1:
@@ -48,7 +49,7 @@ def classi_params(
                     )
                     return uerr.RC.EXPD_VAL_OPT
                 opts[param_val] = params[idx + 1].val
-                opt_idxs.append(idx)
+                opt_idxs.append(idx + displ)
                 idx += 1
             # Invalid long-form option/flag
             else:
@@ -64,7 +65,7 @@ def classi_params(
         ):
             if param_val in cmd_spec.flags:
                 flags.append(param_val)
-                flag_idxs.append(idx)
+                flag_idxs.append(idx + displ)
             elif param_val in cmd_spec.opts:
                 if idx >= len_params - 1:
                     ugen.err(
@@ -73,7 +74,7 @@ def classi_params(
                     )
                     return uerr.RC.EXPD_VAL_OPT
                 opts[param_val] = params[idx + 1].val
-                opt_idxs.append(idx)
+                opt_idxs.append(idx + displ)
                 idx += 1
             else:
                 # Lone '-'
@@ -84,11 +85,16 @@ def classi_params(
                     )
                     return uerr.RC.INV_OPTS_FLAGS
                 # Combined short flags
-                for short_opt in param_val[1 :]:
+                for i, short_opt in enumerate(param_val[1 :]):
                     if "-" + short_opt in cmd_spec.flags:
                         flags.append("-" + short_opt)
-                        flag_idxs.append(idx)
-                        idx += 1
+                        flag_idxs.append(idx + i)
+                        # I dunno what else to do...
+                        # displ is supposed to be increased only if parameters
+                        # list is expanded due to expansion of short-form flag.
+                        # And hence this abomination
+                        if i != 0:
+                            displ += 1
                         continue
                     ugen.err(
                         f"Invalid option/flag: '{param_val}'",
@@ -106,7 +112,7 @@ def classi_params(
             )
             return uerr.RC.UNEXPD_ARGS
         args.append(param_val)
-        arg_idxs.append(idx)
+        arg_idxs.append(idx + displ)
 
     if arg_cnt < cmd_spec.min_args:
         ugen.err(

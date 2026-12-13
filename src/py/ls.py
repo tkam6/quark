@@ -240,7 +240,7 @@ def get_items(cmd_nm: str, pth: str, ctx: LsCtx) \
 def long_list_prn(
     items: list[tuple[pl.Path, os.stat_result]],
     is_tty: bool,
-    ctx: LsCtx
+    ctx: LsCtx,
 ) -> None:
     entry: dict[str, ty.Any]
 
