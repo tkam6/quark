@@ -280,11 +280,11 @@ def long_list_prn(
         others_perms = PERM_LOOKUP[mode & 7]
 
         # CTIME and MTIME
-        fmt_str = r"%Y-%m-%d %H:%M:%S" if ctx.iso else r"%b %d '%y %I.%M%p"
+        fmt_str = r"%Y-%m-%dT%H:%M:%S%z" if ctx.iso else r"%b %d '%y %I.%M%p"
         ctime_timestamp = int(item_stat.st_ctime)
         mtime_timestamp = int(item_stat.st_mtime)
-        ctime = dt.datetime.fromtimestamp(ctime_timestamp).strftime(fmt_str)
-        mtime = dt.datetime.fromtimestamp(mtime_timestamp).strftime(fmt_str)
+        ctime = dt.datetime.fromtimestamp(ctime_timestamp).astimezone().strftime(fmt_str)
+        mtime = dt.datetime.fromtimestamp(mtime_timestamp).astimezone().strftime(fmt_str)
 
         # Size
         sz = item_stat.st_size
