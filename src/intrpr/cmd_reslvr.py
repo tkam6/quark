@@ -23,12 +23,12 @@ class CmdReslvr:
         ) -> None:
 
         self.builtin_cmds: dict[
-            str,                                   # Command name
+            str,                                    # Command name
             tuple[
-                ty.Callable[[ugen.CmdData], int],  # Command function
-                ugen.CmdSpec,                      # Command spec
-                ugen.HelpObj                       # Help string
-            ]
+                ty.Callable[[ugen.CmdData], int],   # Command function
+                ugen.CmdSpec,                       # Command spec
+                ugen.HelpObj,                       # Help string
+            ],
         ]
 
         self.debug_time_expo = debug_time_expo
@@ -68,7 +68,7 @@ class CmdReslvr:
         ugen.debug_Q(
             ugen.fmt_d_stmt(
                 "time",
-                f"fl_hash {os.path.splitext(os.path.basename(fl_pth))[0]}",
+                f"file hash {os.path.splitext(os.path.basename(fl_pth))[0]!r}",
                 self.fmt_t_ns(_t_hash)
             )
         )
@@ -125,29 +125,29 @@ class CmdReslvr:
             if mod_spec is None or mod_spec.loader is None:
                 continue
 
-            # Try to load the module from the spec
+            # Try to load module from spec
             try:
                 cmd_mod = ilu.module_from_spec(mod_spec)
                 mod_spec.loader.exec_module(cmd_mod)
-            # ImportError is raised if the spec has a exec_module() attribute but
-            # not a create_module() attribute, which I understand nothing about
-            # right now.
+            # ImportError is raised if the spec has a exec_module() attribute
+            # but not a create_module() attribute, which I understand nothing
+            # about right now.
             # FileNotFoundError is raised by _io.open_code(...) in
-            # importlib._bootstrap_external.py if the file is not found [called due
-            # to loader.exec_module(...)]
+            # importlib._bootstrap_external.py if the file is not found [called
+            # due to loader.exec_module(...)].
             except (FileNotFoundError, ImportError):
                 continue
             except SyntaxError:
                 ugen.crit_Q(
-                    f"Syntax error in command module '{cmd}'",
-                    exc_txt=(f"(resolver) Syntax error in command module '{cmd}':\n"
+                    f"Syntax error in command module {cmd!r}",
+                    exc_txt=(f"(resolver) Syntax error in command module {cmd!r}:\n"
                              f"{tb.format_exc()}")
                 )
                 return uerr.RC.CMD_SYN_ERR
             except Exception as e:
                 ugen.crit_Q(
-                    f"Loading '{cmd}' raised {e.__class__.__name__}",
-                    exc_txt=(f"(resolver) Loading '{cmd}' raised:\n"
+                    f"Loading {cmd!r} raised {e.__class__.__name__}",
+                    exc_txt=(f"(resolver) Loading {cmd!r} raised:\n"
                              f"{tb.format_exc()}")
                 )
                 return uerr.RC.CANT_LD_CMD_MOD
@@ -173,7 +173,7 @@ class CmdReslvr:
             ugen.debug_Q(
                 ugen.fmt_d_stmt(
                     "time",
-                    f"ld_mod {cmd}",
+                    f"load mod {cmd!r}",
                     self.fmt_t_ns(_t_mod_ld)
                 )
             )
@@ -236,9 +236,9 @@ class CmdReslvr:
         # DEBUG: Load built-in commands time end
         _t_ld_bcmds = time.perf_counter_ns() - _t_ld_bcmds
 
-        ugen.debug_Q(ugen.fmt_d_stmt("ld_bltns", ", ".join(builtins_lded)))
+        ugen.debug_Q(ugen.fmt_d_stmt("load", ", ".join(builtins_lded)))
         ugen.debug_Q(
-            ugen.fmt_d_stmt("time", "tot_ld_bltns", self.fmt_t_ns(_t_ld_bcmds))
+            ugen.fmt_d_stmt("time", "load builtins", self.fmt_t_ns(_t_ld_bcmds))
         )
         ugen.info_Q(ugen.fmt_i_stmt("built-ins loaded", str(num_lded_builtin)))
 

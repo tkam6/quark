@@ -66,6 +66,8 @@ def run(data: ugen.CmdData) -> int:
         check=False,
     )
     if compd_proc.returncode != 0:
-        err_code = ERR_CMD_NOT_SUCCESS + compd_proc.returncode
+        if compd_proc.returncode < 0:
+            ugen.warn(f"signal {abs(compd_proc.returncode)}")
+        err_code = ERR_CMD_NOT_SUCCESS + abs(compd_proc.returncode)
 
     return err_code

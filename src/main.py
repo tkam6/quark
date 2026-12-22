@@ -323,7 +323,7 @@ def main() -> None:
             sys.exit(uerr.RC.MP_KB_INTERR)
         except EOFError:
             sys.exit(uerr.RC.MP_EOF)
-        except Exception as e:
+        except Exception:
             sys.exit(uerr.RC.MP_UNHDLD_EXC)
 
     else:

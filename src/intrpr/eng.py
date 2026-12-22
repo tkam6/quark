@@ -97,7 +97,7 @@ class Intrpr:
         self.parser = peng.Parser()
         self.cmd_reslvr = icrsr.CmdReslvr(
             self.ext_cached_cmds,
-            self.debug_time_expo
+            self.debug_time_expo,
         )
         self._last_bad_prompt_obj = None
 
@@ -125,8 +125,8 @@ class Intrpr:
             ugen.debug_Q(
                 ugen.fmt_d_stmt(
                     "time",
-                    "tot_pre_ld_ext",
-                    self.fmt_t_ns(_t_pre_ld)
+                    "preload ext",
+                    self.fmt_t_ns(_t_pre_ld),
                 )
             )
 
@@ -136,8 +136,8 @@ class Intrpr:
         ugen.debug_Q(
             ugen.fmt_d_stmt(
                 "time",
-                "tot_init_intrpr",
-                self.fmt_t_ns(_t_intrpr_init)
+                "init intrpr",
+                self.fmt_t_ns(_t_intrpr_init),
             )
         )
 
@@ -148,8 +148,8 @@ class Intrpr:
         self.intrpr_vars.set("PROMPT", self.cfg.prompt, protected=True)
         self.intrpr_vars.set("ALIASES", self.cfg.aliases, protected=True)
         expansions = {
-            "@bin" : uconst.PY_PTH,
-            "@run": uconst.RUN_PTH
+            "@bin": uconst.PY_PTH,
+            "@run": uconst.RUN_PTH,
         }
         pths = []
         for pth in self.cfg.pth:
@@ -161,7 +161,7 @@ class Intrpr:
 
     def ld_all_ext_mods(self) -> None:
         pths = self.intrpr_vars["PTH"]
-        # what the fuck is this?
+        # What the fuck is this?
         for pth in pths:
             pth = ospth.realpath(ospth.expanduser(pth))
             try:
@@ -222,7 +222,7 @@ class Intrpr:
             cmd_nm,
             self.ext_cached_cmds,
             self.cmd_reslvr,
-            self.intrpr_vars
+            self.intrpr_vars,
         )
         if cmd_nm == "snoo":
             snoo_obj = iint.Snoo()

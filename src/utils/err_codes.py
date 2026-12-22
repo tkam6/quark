@@ -109,3 +109,8 @@ class RC(enum.IntEnum):
 
     # TMP
     PLACEHOLDER = enum.auto(10000)
+
+
+class TestCodes(enum.IntEnum):
+    ALL_GOOD = enum.auto(0)
+    PROB = enum.auto()

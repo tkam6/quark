@@ -11,13 +11,14 @@ dev/cache_pyc_rmer.py
 # Project root
 build/
 misc/
+llm-output.txt
 nuitka-crash-report.xml
 old_vers/
 push.sh
 releases/
 tmp/
-.venv/
 .ninja_log
+.venv/
 
 # Tests
 tests/lexer/*.txt
