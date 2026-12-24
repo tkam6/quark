@@ -96,17 +96,19 @@ class Parser:
         )
 
     def _get_nxt_param(
-        self,
-        ln: str,
-        usr_dir: str,
-        pth: str,
-        start: int,
-    ) -> past.Tok | past.Op | int | None:
+            self,
+            ln: str,
+            usr_dir: str,
+            pth: str,
+            start: int,
+        ) -> past.Tok | past.Op | int | None:
         param: past.Param | past.Op | int | None
 
         # Encountered whitespace
         idx = start
         idx = self._skip_ws(ln, len(ln), idx)
+        if idx >= len(ln):
+            raise RuntimeError(f"That should never happen... idx = {idx}, len(ln) = {len(ln)}")
 
         if ln[idx] in pint.QUOTES:
             param = self._get_quoted_tok(ln, idx, ln[idx])
@@ -295,7 +297,7 @@ class Parser:
         idx = self._skip_ws(ln, ln_len, idx)
         res = self.get_cmd_expr(ln, usr_dir, pth, start)
         if isinstance(res, int):
-            return cmd_exprs
+            return res
         cmd_expr, idx = res
         cmd_exprs.append(cmd_expr)
 
@@ -310,7 +312,7 @@ class Parser:
             idx = self._skip_ws(ln, ln_len, idx)
             res = self.get_cmd_expr(ln, usr_dir, pth, idx)
             if isinstance(res, int):
-                return cmd_exprs
+                return res
             cmd_expr, idx = res
             cmd_exprs.append(cmd_expr)
 
