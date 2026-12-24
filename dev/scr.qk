@@ -1,0 +1,6 @@
+echo listing current directory
+ls -l
+echo cding to desktop
+cd ~/Desktop/
+echo exiting
+exit

@@ -83,7 +83,7 @@ class Parser:
                 break
             prev_chr = char
         else:
-            ugen.err_Q(f"No closing quote at position {idx}")
+            ugen.err_Q(f"No closing quote at pos {idx}")
             return uerr.RC.NO_CLOSING_QUOTE
 
         return past.Quoted(
@@ -167,7 +167,7 @@ class Parser:
                 cur_part.append(char)
                 continue
             if i == param_len - 1:
-                ugen.err_Q(f"Lone backslash at position {param.start + i}")
+                ugen.err_Q(f"Lone backslash at pos {param.start + i}")
                 return uerr.RC.LONE_B_SLASH
 
             esc_chr_chk_res = pint.ESC_CHR_MAP.get("\\" + param.val[i + 1])
@@ -208,12 +208,12 @@ class Parser:
             return (parts, param)
 
     def _get_simp_cmd(
-        self,
-        ln: str,
-        usr_dir: str,
-        pth: str,
-        start: int
-    ) -> past.SimpCmd | int:
+            self,
+            ln: str,
+            usr_dir: str,
+            pth: str,
+            start: int,
+        ) -> past.SimpCmd | int:
         ln_len = len(ln)
         idx = start
         idx = self._skip_ws(ln, ln_len, idx)
@@ -232,12 +232,12 @@ class Parser:
         return past.SimpCmd(params)
 
     def get_cmd_expr(
-        self,
-        ln: str,
-        usr_dir: str,
-        pth: str,
-        start: int,
-    ) -> tuple[past.CmdExpr, int] | int:
+            self,
+            ln: str,
+            usr_dir: str,
+            pth: str,
+            start: int,
+        ) -> tuple[past.CmdExpr, int] | int:
         op: past.Op
         ops: list[past.Op]
         simp_cmds: list[past.SimpCmd]
@@ -255,6 +255,9 @@ class Parser:
         idx = self._skip_ws(ln, ln_len, idx)
 
         while idx < ln_len:
+            if not simp_cmd.params:
+                ugen.err_Q(f"Expected simple command at pos {idx + 1}")
+                return uerr.RC.EXPD_PARAM_RT_OP
             # Get the operator
             curr_ch = ln[idx]
             if curr_ch in pint.LOGI_OPS:
@@ -281,6 +284,24 @@ class Parser:
             simp_cmd = self._get_simp_cmd(ln, usr_dir, pth, idx)
             if isinstance(simp_cmd, int):
                 return simp_cmd
+
+            # SYNTAX ERRORS
+            if isinstance(op, past.RedirSTDOUT) and not simp_cmd.params:
+                ugen.err_Q(f"Expected STDOUT redirect parameter at pos {idx + 1}")
+                return uerr.RC.EXPD_STDOUT_REDIRN_PARAM
+            elif isinstance(op, past.RedirSTDERR) and not simp_cmd.params:
+                ugen.err_Q(f"Expected STDERR redirect parameter at pos {idx + 1}")
+                return uerr.RC.EXPD_STDERR_REDIRN_PARAM
+            elif not simp_cmd.params:
+                ugen.err_Q(f"Expected simple command at pos {idx + 1}")
+                return uerr.RC.EXPD_SIMP_CMD
+            elif isinstance(op, past.RedirSTDOUT) and len(simp_cmd.params) > 1:
+                ugen.err_Q(f"Unexpected STDOUT redirect parameter at pos {simp_cmd.params[1].start + 1}")
+                return uerr.RC.UNEXPD_PARAM_STDOUT_REDIRN
+            elif isinstance(op, past.RedirSTDERR) and len(simp_cmd.params) > 1:
+                ugen.err_Q(f"Unexpected STDERR redirect parameter at pos {simp_cmd.params[1].start + 1}")
+                return uerr.RC.UNEXPD_PARAM_STDERR_REDIRN
+
             simp_cmds.append(simp_cmd)
             idx = simp_cmd.params[-1].end if simp_cmd.params else idx
             idx = self._skip_ws(ln, ln_len, idx)

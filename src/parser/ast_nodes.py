@@ -76,7 +76,7 @@ class Quoted(Param):
 
 @dc.dataclass(repr=False)
 class SimpCmd:
-    params: dict[Param]
+    params: list[Param]
 
     def get_param(self, idx: int) -> Param | None:
         if idx >= len(self.params):

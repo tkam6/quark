@@ -754,30 +754,6 @@ class Intrpr:
             r_simp_cmd = cmd_expr.get_simp_cmd(i + 1)
             op = cmd_expr.get_op(i)
 
-            # No parameters on the right of operator
-            if r_simp_cmd is None:
-                ugen.err_Q(
-                    f"Expected at least one parameter on the right of operator at pos {op.end}",
-                )
-                return uerr.RC.EXPD_PARAM_RT_OP
-            if len(r_simp_cmd) < 1:
-                ugen.err_Q(
-                    f"Missing parameter for operator '{op}' at pos {op.end}",
-                )
-                return uerr.RC.EXPD_PARAM_RT_OP
-            # Too many parameters on the right of STDOUT redirect operator
-            if isinstance(op, past.RedirSTDOUT) and len(r_simp_cmd) > 1:
-                ugen.err_Q(
-                    f"Unexpected parameter for STDOUT redirection at pos {r_simp_cmd.params[1].start}",
-                )
-                return uerr.RC.UNEXPD_PARAM_STDOUT_REDIRN
-            # Too many parameters on the right of STDERR redirect operator
-            elif isinstance(op, past.RedirSTDERR) and len(r_simp_cmd) > 1:
-                ugen.err_Q(
-                    f"Unexpected parameter for STDERR redirection at pos {r_simp_cmd.params[1].start}",
-                )
-                return uerr.RC.UNEXPD_PARAM_STDOUT_REDIRN
-
             i += 1
 
         return uerr.RC.ALL_GOOD

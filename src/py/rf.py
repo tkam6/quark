@@ -1,4 +1,5 @@
 import math
+import os
 
 from src.utils import err_codes as uerr
 from src.utils import gen as ugen
@@ -45,14 +46,14 @@ def run(data: ugen.CmdData) -> int:
             ugen.err(f"Is a directory: \"{arg}\"", nm=data.cmd_nm)
             return uerr.RC.IS_A_DIR
         except UnicodeDecodeError:
-            ugen.err("Cannot decode file: \"{arg}\"")
+            ugen.err(f"Cannot decode file: \"{arg}\"")
             return uerr.RC.DECODE_ERR
         except OSError as e:
             ugen.err(f"OS error; {e.strerror}", nm=data.cmd_nm)
             return uerr.RC.OS_ERR
 
         for ln in fl_cntnt.splitlines():
-            tmp_code = data.exec_fn(ln)
+            tmp_code = data.exec_fn(ln, os.getcwd())
             err_code = err_code or tmp_code
 
     return err_code

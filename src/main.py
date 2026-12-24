@@ -263,7 +263,7 @@ def main() -> None:
             stdout_ansi=parsed.stdout_ansi,
             stderr_ansi=parsed.stderr_ansi,
             debug_time_expo=parsed.debug_time_expo,
-            log_lvl=parsed.log_lvl
+            log_lvl=parsed.log_lvl,
         )
         intrpr_proc_pid = os.getpid()
         atexit.register(lambda: intrpr.shm.unlink() if os.getpid() == intrpr_proc_pid else None)
@@ -290,6 +290,7 @@ def main() -> None:
             exc_txt=tb.format_exc(),
         )
 
+    cwd = os.getcwd()
     if parsed.fl is not None:
         data = None
         try:
@@ -316,7 +317,7 @@ def main() -> None:
             if data is None:
                 ugen.fatal_Q(f"Could not get file contents: {parsed.fl!r}")
             for ln in data.splitlines():
-                cmd_ret = intrpr.exec(ln)
+                cmd_ret = intrpr.exec(ln, cwd)
                 intrpr.intrpr_vars["LAST_RET"] = cmd_ret
                 ugen.debug_Q(ugen.fmt_d_stmt("gen", "intrpr_vars", str(intrpr.intrpr_vars)))
         except KeyboardInterrupt:
@@ -330,7 +331,6 @@ def main() -> None:
         # Interactive session
         prompt_404_warned = False
         os.chdir(udeb.TMP_DIR)
-        cwd = os.getcwd()
         while True:
             try:
                 try:
