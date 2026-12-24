@@ -252,7 +252,7 @@ def main() -> None:
         # being initialised, they do not obey the log levels, because log
         # levels aren't available before the following line
         ugen.set_lgrs(lgrs)
-        ugen.debug(ugen.fmt_d_stmt(
+        ugen.debug_Q(ugen.fmt_d_stmt(
             src="log",
             lhs=f"opened log file {ugen.condense_pth(uconst.LOG_FL)}",
         ))
@@ -330,6 +330,7 @@ def main() -> None:
         # Interactive session
         prompt_404_warned = False
         os.chdir(udeb.TMP_DIR)
+        cwd = os.getcwd()
         while True:
             try:
                 try:
@@ -340,8 +341,25 @@ def main() -> None:
                         ugen.warn_Q("PROMPT not found; using default")
                     prompt = uconst.Defaults.PROMPT
                     prompt_404_warned = True
-                raw_ln = input(iprom.reslv_prompt(intrpr, prompt))
-                cmd_ret = intrpr.exec(raw_ln)
+
+                cwd_probs = True
+                try:
+                    cwd = os.getcwd()
+                    cwd_probs = False
+                except FileNotFoundError:
+                    ugen.err_Q("CWD yoinked from right under ya nose")
+                    intrpr.intrpr_vars["LAST_RET"] = uerr.RC.CWD_YOINKED
+                except PermissionError:
+                    ugen.err_Q("Access denied to CWD")
+                    intrpr.intrpr_vars["LAST_RET"] = uerr.RC.CWD_PERM_DENIED
+                except OSError as e:
+                    ugen.err_Q(f"OS error when accessing CWD: {e.strerror}")
+                    intrpr.intrpr_vars["LAST_RET"] = uerr.RC.CWD_OS_ERR
+
+                raw_ln = input(iprom.reslv_prompt(intrpr, prompt, cwd))
+                if cwd_probs:
+                    continue
+                cmd_ret = intrpr.exec(raw_ln, cwd)
                 intrpr.intrpr_vars["LAST_RET"] = cmd_ret
                 ugen.debug_Q(ugen.fmt_d_stmt("gen", "intrpr vars", str(intrpr.intrpr_vars)))
 

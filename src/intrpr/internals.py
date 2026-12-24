@@ -218,9 +218,16 @@ class EnvTbl:
             self.buf[start : end] = st.pack("!Q", data)
 
     @catch_exceps_env_tbl
-    def _wrt_str(self, data: str, start: int, end: int) -> None:
+    def _wrt_str(self, data: str | bytes, start: int, end: int) -> None:
         with self.lock:
-            self.buf[start : end] = data.encode()
+            if isinstance(data, str):
+                self.buf[start : end] = data.encode()
+            elif isinstance(data, bytes):
+                self.buf[start : end] = data
+            else:
+                raise TypeError(
+                    f"The fuck is happening? {type(data).__name__} object to be written to environment table?"
+                )
 
     @catch_exceps_env_tbl
     def set(self, key: str, val: str) -> None:

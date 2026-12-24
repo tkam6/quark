@@ -243,7 +243,7 @@ class Intrpr:
         ugen.debug_Q(
             ugen.fmt_d_stmt(
                 "time",
-                "cmd_reslv",
+                "cmd resolve",
                 self.fmt_t_ns(_t_cmd_resln)
             )
         )
@@ -551,6 +551,7 @@ class Intrpr:
     def exec_cmd_expr(
             self,
             cmd_expr: past.CmdExpr,
+            cwd: str,
             stdin: str,
         ) -> int | str:
         # DEBUG: Expression execute time start
@@ -567,13 +568,7 @@ class Intrpr:
         if not cmd_expr.simp_cmds[0].params:
             return self.intrpr_vars["LAST_RET"]
 
-        ugen.debug(
-            ugen.fmt_d_stmt(
-                "gen",
-                "exec expr",
-                cmd_expr
-            )
-        )
+        ugen.debug_Q(ugen.fmt_d_stmt("gen", "exec expr", cmd_expr))
 
         for i, simp_cmd in enumerate(cmd_expr):
             if skip:
@@ -715,15 +710,17 @@ class Intrpr:
         )
         return err_code
 
-    def exec_cmd_seq(self, cmd_seq: past.CmdSeq):
+    def exec_cmd_seq(self, cmd_seq: past.CmdSeq, cwd: str):
         err_code = uerr.RC.ALL_GOOD
         # DEBUG: Full sequence execute time start
         _t_full_seq = time.perf_counter_ns()
 
+        ugen.debug_Q(ugen.fmt_d_stmt("gen", "exec seq", cmd_seq))
+
         idx = 0
         while idx < len(cmd_seq):
             cmd_expr = cmd_seq[idx]
-            err_code_or_alias = self.exec_cmd_expr(cmd_expr, stdin="")
+            err_code_or_alias = self.exec_cmd_expr(cmd_expr, cwd, stdin="")
             # If that return value is a string, it means command was an alias,
             # and sequence needs to be edited
             if isinstance(err_code_or_alias, str):
@@ -731,7 +728,7 @@ class Intrpr:
                 cmd_seq[idx : idx] = self.parser.get_cmd_seq(
                     err_code_or_alias,
                     self.usr_dir,
-                    os.getcwd(),
+                    cwd,
                     start=0,
                 )
                 continue
@@ -813,8 +810,8 @@ class Intrpr:
         ))
         return cmd_ret
 
-    def exec(self, ln: str):
-        tmp = self.parser.get_cmd_seq(ln, self.usr_dir, os.getcwd(), start=0)
+    def exec(self, ln: str, cwd: str):
+        tmp = self.parser.get_cmd_seq(ln, self.usr_dir, cwd, start=0)
         if isinstance(tmp, int):
             return tmp
-        return self.exec_cmd_seq(tmp)
+        return self.exec_cmd_seq(tmp, cwd)

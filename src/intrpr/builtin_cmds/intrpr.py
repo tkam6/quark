@@ -108,7 +108,7 @@ def cons_prn_str(repr_val: bool, prn_typ: bool, prn_val: bool, val: ty.Any, max_
         typ_str = type(val).__name__
         tmp = ugen.ljust(typ_str, max_typ_len) if is_tty else typ_str
         return f": {tmp} = {repr(val) if repr_val else val}"
-    elif prn_typ: 
+    elif prn_typ:
         return f": {type(val).__name__}"
     else:
         return f" = {repr(val) if repr_val else val}"

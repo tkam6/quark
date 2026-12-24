@@ -2,6 +2,13 @@
 
 ## Core interpreter
 
+### Entry point (src/main.py)
+
+- Right now, when the CWD is yoinked (or other such error related to the CWD),
+there's no way (as far as I've tested) to execute any other command, even a
+`cd` to change to another directory. That needs to change, because otherwise
+the program just gets softlocked, only to be exited by `^d`.
+
 ### Interpreter engine (src/intrpr/eng.py)
 
 - [DONE BUT NEEDS MORE WORK] (Implemented a workaround) Pipe from an external
@@ -35,3 +42,7 @@ the commands in the file. For example, try running a file with the text
 because it seems to be a race between the output text and the debug messages. I
 suspect it's due to the output being slow to reach the parent process from the
 child process through the pipe.
+
+### src/py/pg.py
+
+- Doesn't fucking work.

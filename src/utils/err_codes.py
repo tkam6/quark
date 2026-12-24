@@ -39,6 +39,11 @@ class RC(enum.IntEnum):
     LONE_B_SLASH = enum.auto()
     UNRECOGD_CMD_SEPR = enum.auto()
 
+    # CWD ERRORS (YOINKED, INACCESSIBLE, ETC.)
+    CWD_YOINKED = enum.auto(150)
+    CWD_PERM_DENIED = enum.auto()
+    CWD_OS_ERR = enum.auto()
+
     # INTERPRETER ERRORS
     BAD_CMD = enum.auto(200)
     INV_CMD = enum.auto()

@@ -40,6 +40,7 @@ def reslv_prompt_var(
 def reslv_prompt(
     intrpr_obj: "ieng.Intrpr",
     prompt_obj: ty.Callable[[iint.IntrprTbl], ty.Any] | str | None,
+    cwd: str,
 ) -> str:
     # Pretty bad design, I guess, handling the None case for variable
     # prompt in this method, but I don't want to clutter up the main file
@@ -72,22 +73,14 @@ def reslv_prompt(
 
         # Condensed path
         if nxt_chr == "p":
-            cwd_conden = re.sub(
-                f"^{re.escape(str(intrpr_obj.usr_dir))}",
-                "~",
-                os.getcwd()
-            )
+            cwd_conden = re.sub(f"^{re.escape(str(intrpr_obj.usr_dir))}", "~", cwd)
             final_prompt += cwd_conden
             skip += 1
             continue
         # Condensed path with slashes at the end for all directories except
         # the root and user directory
         elif nxt_chr == "P":
-            cwd_conden = re.sub(
-                f"^{intrpr_obj.usr_dir}",
-                "~",
-                os.getcwd()
-            )
+            cwd_conden = re.sub(f"^{intrpr_obj.usr_dir}", "~", cwd)
             final_prompt += cwd_conden
             if not (cwd_conden == "~" or cwd_conden == "/"):
                 final_prompt += "/"
@@ -95,7 +88,6 @@ def reslv_prompt(
             continue
         # Expanded path
         elif nxt_chr == "e":
-            cwd = os.getcwd()
             final_prompt += cwd
             skip += 1
             continue

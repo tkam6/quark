@@ -101,7 +101,13 @@ def run(data: ugen.CmdData) -> int:
         pass
 
     for field in what_to_disp:
-        header = f"{field:<{max_field_len}}: " if headers else ""
+        field_disp = field
+        if data.is_tty:
+            field_disp = ugen.ljust(
+                ugen.S.fmt(field, data.is_tty, ugen.S.green_4),
+                max_field_len,
+            )
+        header = f"{field_disp}: " if headers else ""
         if field == "hostname":
             ugen.write(f"{header}{socket.getfqdn()}\n")
         elif field == "user-id":
