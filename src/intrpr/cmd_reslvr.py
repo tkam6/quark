@@ -9,8 +9,8 @@ import traceback as tb
 import types
 import typing as ty
 
-from src.intrpr import internals as iint
-from src.utils import consts as uconst
+from src.intrpr import intl as iint
+from src.utils import consts as ucon
 from src.utils import err_codes as uerr
 from src.utils import gen as ugen
 
@@ -219,12 +219,12 @@ class CmdReslvr:
         num_lded_builtin = 0
         builtins_lded = []
 
-        for mod_fl in pu.iter_modules([uconst.BUILTIN_PTH]):
+        for mod_fl in pu.iter_modules([ucon.BUILTIN_PTH]):
             if mod_fl.name == "__init__":
                 continue
 
             cmd_nm = mod_fl.name
-            mod = il.import_module(f"intrpr.builtin_cmds.{cmd_nm}")
+            mod = il.import_module(f"intrpr.builtins.{cmd_nm}")
             help_obj = mod.HELP
             cmd_spec = mod.CMD_SPEC
             cmd_fn = mod.run

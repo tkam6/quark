@@ -1,11 +1,11 @@
 import runpy as rp
 import typing as ty
 
-from src.utils import consts as uconst
+from src.utils import consts as ucon
 from src.utils import gen as ugen
 
 if ty.TYPE_CHECKING:
-    from src.intrpr import internals as iint
+    from src.intrpr import intl as iint
 
 
 class Cfg(ty.NamedTuple):
@@ -54,12 +54,12 @@ def get_cfg() -> Cfg:
     """
     aliases: dict[str, str]
 
-    ln_mode = uconst.Defaults.LN_MODE
-    prompt = uconst.Defaults.PROMPT
-    pth = uconst.Defaults.PTH
+    ln_mode = ucon.Defaults.LN_MODE
+    prompt = ucon.Defaults.PROMPT
+    pth = ucon.Defaults.PTH
     aliases = {}
 
-    cfg = sandbox_runpy(uconst.CFG_FL)
+    cfg = sandbox_runpy(ucon.CFG_FL)
     if cfg is None:
         return Cfg(ln_mode=ln_mode, prompt=prompt, pth=pth, aliases=aliases)
 
@@ -107,7 +107,7 @@ def get_cfg() -> Cfg:
             if not isinstance(val, str):
                 err_typ_repo(key, expd_typs=(str,), got_typ=type(val))
                 continue
-            if val not in uconst.ValidVals.LN_MODE:
+            if val not in ucon.ValidVals.LN_MODE:
                 ugen.err_Q(f"Invalid line mode: '{val}'")
                 break
             ln_mode = val

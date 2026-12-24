@@ -4,7 +4,7 @@
 # Command sequence: Something of format `cmd_expr sepr cmd_expr sepr cmd_expr ...`
 
 from src.parser import ast_nodes as past
-from src.parser import internals as pint
+from src.parser import intl as pint
 from src.utils import err_codes as uerr
 from src.utils import gen as ugen
 
@@ -32,7 +32,7 @@ class Parser:
         :type start: int
 
         :returns: A token object.
-        :rtype: parser.internals.Tok
+        :rtype: parser.intl.Tok
         """
         idx = start
 
@@ -70,7 +70,7 @@ class Parser:
         :type quote: str
 
         :returns: A token object or error code.
-        :rtype: parser.internals.Tok | int
+        :rtype: parser.intl.Tok | int
         """
         # Exclude the opening quote from the index
         elem_start = idx = start + 1
@@ -257,7 +257,7 @@ class Parser:
         while idx < ln_len:
             if not simp_cmd.params:
                 ugen.err_Q(f"Expected simple command at pos {idx + 1}")
-                return uerr.RC.EXPD_PARAM_RT_OP
+                return uerr.RC.EXPD_SIMP_CMD
             # Get the operator
             curr_ch = ln[idx]
             if curr_ch in pint.LOGI_OPS:
@@ -297,10 +297,10 @@ class Parser:
                 return uerr.RC.EXPD_SIMP_CMD
             elif isinstance(op, past.RedirSTDOUT) and len(simp_cmd.params) > 1:
                 ugen.err_Q(f"Unexpected STDOUT redirect parameter at pos {simp_cmd.params[1].start + 1}")
-                return uerr.RC.UNEXPD_PARAM_STDOUT_REDIRN
+                return uerr.RC.UNEXPD_STDOUT_PARAM_REDIRN
             elif isinstance(op, past.RedirSTDERR) and len(simp_cmd.params) > 1:
                 ugen.err_Q(f"Unexpected STDERR redirect parameter at pos {simp_cmd.params[1].start + 1}")
-                return uerr.RC.UNEXPD_PARAM_STDERR_REDIRN
+                return uerr.RC.UNEXPD_STDERR_PARAM_REDIRN
 
             simp_cmds.append(simp_cmd)
             idx = simp_cmd.params[-1].end if simp_cmd.params else idx

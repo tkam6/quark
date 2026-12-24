@@ -7,7 +7,7 @@ import pwd
 import stat
 import typing as ty
 
-from src.utils import consts as uconst
+from src.utils import consts as ucon
 from src.utils import err_codes as uerr
 from src.utils import gen as ugen
 
@@ -76,7 +76,7 @@ PERM_LOOKUP = {
 }
 
 QUOTES = "\'\""
-SP_CHRS = "".join(uconst.SP_CHRS)
+SP_CHRS = "".join(ucon.SP_CHRS)
 WS = " \t\r\n"
 BSLASH = "\\"
 OTHER = "@*"

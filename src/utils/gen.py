@@ -8,13 +8,13 @@ import termios
 import tty
 import typing as ty
 
-from src.parser import internals as pint
-from src.utils import consts as uconst
+from src.parser import intl as pint
+from src.utils import consts as ucon
 
 if ty.TYPE_CHECKING:
     from src.intrpr import cmd_reslvr as icrsr
     from src.intrpr import eng as ieng
-    from src.intrpr import internals as iint
+    from src.intrpr import intl as iint
 
 
 # NOTE: subclass from collections.UserDict if any overloading is done, fuckface!
@@ -328,19 +328,19 @@ def fatal_Q(
         _lgrs.fl_lgr.fatal(fl_log_txt)
     else:
         sys.stderr.write(
-            f"{uconst.ANSI_BOLD_RED_4}FQ:{uconst.ANSI_RESET} {src}{msg}\n",
+            f"{ucon.ANSI_BOLD_RED_4}FQ:{ucon.ANSI_RESET} {src}{msg}\n",
         )
         sys.stderr.flush()
-        log_fl_warn = f"{uconst.ANSI_BOLD_YELLOW_4}WQ:{uconst.ANSI_RESET}"
+        log_fl_warn = f"{ucon.ANSI_BOLD_YELLOW_4}WQ:{ucon.ANSI_RESET}"
         try:
-            with open(uconst.LOG_FL, "a") as f:
+            with open(ucon.LOG_FL, "a") as f:
                 f.write(fl_log_txt)
         except PermissionError:
-            sys.stderr.write(f"{log_fl_warn} (in fatal_Q) Access denied: {uconst.LOG_FL!r}")
+            sys.stderr.write(f"{log_fl_warn} (in fatal_Q) Access denied: {ucon.LOG_FL!r}")
         except IsADirectoryError:
-            sys.stderr.write(f"{log_fl_warn} (in fatal_Q) Is a directory: {uconst.LOG_FL!r}")
+            sys.stderr.write(f"{log_fl_warn} (in fatal_Q) Is a directory: {ucon.LOG_FL!r}")
         except OSError as e:
-            sys.stderr.write(f"{log_fl_warn} (in fatal_Q) OS error; {e.strerror}: {uconst.LOG_FL!r}")
+            sys.stderr.write(f"{log_fl_warn} (in fatal_Q) OS error; {e.strerror}: {ucon.LOG_FL!r}")
     sys.exit(ret)
 
 
@@ -369,7 +369,7 @@ def crit_Q(
         _lgrs.fl_lgr.crit(fl_log_txt)
     else:
         sys.stderr.write(
-            f"{uconst.ANSI_BOLD_RED_4}CQ:{uconst.ANSI_RESET} {src}{msg}\n"
+            f"{ucon.ANSI_BOLD_RED_4}CQ:{ucon.ANSI_RESET} {src}{msg}\n"
         )
         sys.stderr.flush()
 
@@ -387,7 +387,7 @@ def err_Q(msg: str, nm: str | None = None) -> None:
         _lgrs.fl_lgr.err(src + msg)
     else:
         sys.stderr.write(
-            f"{uconst.ANSI_BOLD_RED_4}EQ:{uconst.ANSI_RESET} {src}{msg}\n"
+            f"{ucon.ANSI_BOLD_RED_4}EQ:{ucon.ANSI_RESET} {src}{msg}\n"
         )
         sys.stderr.flush()
 
@@ -405,7 +405,7 @@ def warn_Q(msg: str, nm: str | None = None) -> None:
         _lgrs.fl_lgr.warn(src + msg)
     else:
         sys.stderr.write(
-            f"{uconst.ANSI_BOLD_YELLOW_4}WQ:{uconst.ANSI_RESET} {src}{msg}"
+            f"{ucon.ANSI_BOLD_YELLOW_4}WQ:{ucon.ANSI_RESET} {src}{msg}"
         )
         sys.stderr.flush()
 
@@ -423,7 +423,7 @@ def info_Q(msg: str, nm: str | None = None) -> None:
         _lgrs.fl_lgr.info(src + msg)
     else:
         sys.stderr.write(
-            f"{uconst.ANSI_BOLD}IQ:{uconst.ANSI_RESET} {src}{msg}\n",
+            f"{ucon.ANSI_BOLD}IQ:{ucon.ANSI_RESET} {src}{msg}\n",
         )
         sys.stderr.flush()
 
@@ -441,7 +441,7 @@ def debug_Q(msg: str, nm: str | None = None) -> None:
         _lgrs.fl_lgr.debug(src + msg)
     else:
         sys.stderr.write(
-            f"{uconst.ANSI_BOLD}DQ:{uconst.ANSI_RESET} {src}{msg}\n",
+            f"{ucon.ANSI_BOLD}DQ:{ucon.ANSI_RESET} {src}{msg}\n",
         )
         sys.stderr.flush()
 

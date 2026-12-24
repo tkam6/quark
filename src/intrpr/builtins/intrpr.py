@@ -5,7 +5,7 @@ from src.utils import err_codes as uerr
 from src.utils import gen as ugen
 
 if ty.TYPE_CHECKING:
-    from src.intrpr import internals as iint
+    from src.intrpr import intl as iint
 
 CMD_NM = __name__.split(".")[-1]
 

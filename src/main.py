@@ -10,7 +10,7 @@ from src.intrpr import cfg_mgr as cmgr
 from src.intrpr import eng as ieng
 from src.intrpr import prompt as iprom
 from src.logger import eng as leng
-from src.utils import consts as uconst
+from src.utils import consts as ucon
 from src.utils import debug as udeb
 from src.utils import err_codes as uerr
 from src.utils import gen as ugen
@@ -25,7 +25,7 @@ PROG = sys.argv[0]
 if "__compiled__" in locals():
     PROG = __compiled__.original_argv0         # noqa: F821
 
-VER = uconst.VER
+VER = ucon.VER
 
 MIN_ARGS = 0
 MAX_ARGS = 1
@@ -100,12 +100,12 @@ def prn_help():
         # otherwise (description starts from next line)
         else:
             desc = pad_for_newlines + desc
-        return f"\t{header}{" " * HEADER_DESC_PADDING}{desc}".expandtabs(uconst.TAB_SZ)
+        return f"\t{header}{" " * HEADER_DESC_PADDING}{desc}".expandtabs(ucon.TAB_SZ)
 
     to_prn = []
 
     to_prn.append(ugen.S.fmt("USAGE", is_tty, ugen.S.magenta_4))
-    to_prn.extend(f"\t{i}".expandtabs(uconst.TAB_SZ) for i in USAGE)
+    to_prn.extend(f"\t{i}".expandtabs(ucon.TAB_SZ) for i in USAGE)
 
     to_prn.append(ugen.S.fmt("ARGUMENTS", is_tty, ugen.S.magenta_4))
     for arg in ARGS:
@@ -241,7 +241,7 @@ def parse_argv(cfg: MainProgParsed, passed_params: list[str]) -> MainProgParsed:
 def main() -> None:
     try:
         parsed = parse_argv(MainProgParsed(), sys.argv[1 :])
-        log_fd =  open(uconst.LOG_FL, "a")
+        log_fd =  open(ucon.LOG_FL, "a")
         lgrs = leng.LgrVessel(
             leng.Lgr("lgr_c", "C", parsed.log_lvl, sys.stderr),
             leng.Lgr("lgr_q", "Q", parsed.log_lvl, sys.stderr),
@@ -254,7 +254,7 @@ def main() -> None:
         ugen.set_lgrs(lgrs)
         ugen.debug_Q(ugen.fmt_d_stmt(
             src="log",
-            lhs=f"opened log file {ugen.condense_pth(uconst.LOG_FL)}",
+            lhs=f"opened log file {ugen.condense_pth(ucon.LOG_FL)}",
         ))
         cfg = cmgr.get_cfg()
         intrpr = ieng.Intrpr(
@@ -268,7 +268,7 @@ def main() -> None:
         intrpr_proc_pid = os.getpid()
         atexit.register(lambda: intrpr.shm.unlink() if os.getpid() == intrpr_proc_pid else None)
 
-        ugen.info_Q(ugen.fmt_i_stmt("running from", uconst.RUN_PTH))
+        ugen.info_Q(ugen.fmt_i_stmt("running from", ucon.RUN_PTH))
         # No line mode option passed from command line
         if parsed.ln_mode == "default":
             if cfg.ln_mode != "raw":
@@ -339,7 +339,7 @@ def main() -> None:
                 except ugen.UnkVarErr:
                     if not prompt_404_warned:
                         ugen.warn_Q("PROMPT not found; using default")
-                    prompt = uconst.Defaults.PROMPT
+                    prompt = ucon.Defaults.PROMPT
                     prompt_404_warned = True
 
                 cwd_probs = True

@@ -18,17 +18,17 @@ import typing as ty
 
 from src.intrpr import cfg_mgr as cmgr
 from src.intrpr import cmd_reslvr as icrsr
-from src.intrpr import internals as iint
+from src.intrpr import intl as iint
 from src.intrpr import params as iparam
 from src.parser import ast_nodes as past
 from src.parser import eng as peng
-from src.utils import consts as uconst
+from src.utils import consts as ucon
 from src.utils import debug as udeb
 from src.utils import err_codes as uerr
 from src.utils import gen as ugen
 
 if ty.TYPE_CHECKING:
-    from src.parser import internals as pint
+    from src.parser import intl as pint
 
 TH_TokGrp = tuple[list[str], "pint.SpChr"]
 TH_CmdFn = ty.Callable[[ugen.CmdData], int]
@@ -71,7 +71,7 @@ class Intrpr:
         self.usernm = pwd.getpwuid(int(self.uid)).pw_name
         self.is_usr_root = (self.uid == "0")
 
-        # See src.intrpr.internals.EnvTbl for memory layout
+        # See src.intrpr.intl.EnvTbl for memory layout
         # Memory per variable entry = 8192B = 8KiB
         #     Length of key   = 8B
         #     Length of value = 8B
@@ -148,8 +148,8 @@ class Intrpr:
         self.intrpr_vars.set("PROMPT", self.cfg.prompt, protected=True)
         self.intrpr_vars.set("ALIASES", self.cfg.aliases, protected=True)
         expansions = {
-            "@bin": uconst.PY_PTH,
-            "@run": uconst.RUN_PTH,
+            "@ext": ucon.EXT_PTH,
+            "@run": ucon.RUN_PTH,
         }
         pths = []
         for pth in self.cfg.pth:

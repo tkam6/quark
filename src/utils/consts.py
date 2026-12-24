@@ -3,12 +3,12 @@ import os
 import sys
 import typing as ty
 
-from src.parser import internals as pint
+from src.parser import intl as pint
 
 if ty.TYPE_CHECKING:
-    from src.intrpr import internals as iint
+    from src.intrpr import intl as iint
 
-VER = "0.2"
+VER = "0.5"
 TAB_SZ = 2
 
 RUN_PTH = os.path.dirname(os.path.abspath(sys.argv[0]))
@@ -20,16 +20,16 @@ SYS_BIN_PTHS = (
     "/usr/local/bin",
     "/usr/local/sbin",
     "/bin",
-    "/sbin"
+    "/sbin",
 )
-PY_PTH = os.path.join(RUN_PTH, "py")
-USR_PY_PTH = os.path.join(os.path.expanduser("~"), "py")
-SYS_PY_PTHS = (
-    "/py",
-    "/usr/py"
+EXT_PTH = os.path.join(RUN_PTH, "ext")
+USR_EXT_PTH = os.path.join(os.path.expanduser("~"), "ext")
+SYS_EXT_PTHS = (
+    os.path.join(os.sep, "ext"),
+    os.path.join(os.sep, "usr", "ext"),
 )
 CFG_FL = os.path.join(RUN_PTH, "cfg.py")
-BUILTIN_PTH = os.path.join(RUN_PTH, "intrpr", "builtin_cmds")
+BUILTIN_PTH = os.path.join(RUN_PTH, "intrpr", "builtins")
 HIST_FL = os.path.join(RUN_PTH, "quark_hist.txt")
 LOG_FL = os.path.join(RUN_PTH, "quark.log")
 
@@ -59,7 +59,7 @@ cwd = f"{ANSI_GREEN_4}!P{ANSI_RESET}"
 
 
 class Defaults:
-    PTH = (USR_PY_PTH, *SYS_PY_PTHS, PY_PTH)
+    PTH = (USR_EXT_PTH, *SYS_EXT_PTHS, EXT_PTH)
     ALIASES = dcs.field(default_factory=dict)
     LN_MODE = "emacs"
 

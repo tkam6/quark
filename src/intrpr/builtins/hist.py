@@ -1,7 +1,7 @@
 import pathlib as pl
 import typing as ty
 
-from src.utils import consts as uconst
+from src.utils import consts as ucon
 from src.utils import err_codes as uerr
 from src.utils import gen as ugen
 
@@ -39,15 +39,15 @@ CMD_SPEC = ugen.CmdSpec(
 
 def ld_hist_fl(cmd_nm: str, mode: str = "r") -> "io.TextIOBase | int":
     try:
-        return open(uconst.HIST_FL, mode)
+        return open(ucon.HIST_FL, mode)
     except FileNotFoundError:
-        ugen.err(f"No history file: \"{uconst.HIST_FL}\"", nm=cmd_nm)
+        ugen.err(f"No history file: \"{ucon.HIST_FL}\"", nm=cmd_nm)
         return uerr.RC.FL_404
     except PermissionError:
-        ugen.err(f"Access denied: \"{uconst.HIST_FL}\"", nm=cmd_nm)
+        ugen.err(f"Access denied: \"{ucon.HIST_FL}\"", nm=cmd_nm)
         return uerr.RC.PERM_DENIED
     except IsADirectoryError:
-        ugen.err(f"Is a directory: \"{uconst.HIST_FL}\"", nm=cmd_nm)
+        ugen.err(f"Is a directory: \"{ucon.HIST_FL}\"", nm=cmd_nm)
         return uerr.RC.IS_A_DIR
     except OSError as e:
         ugen.err(f"OS error; {e.strerror}", nm=cmd_nm)
@@ -91,7 +91,7 @@ def run(data: ugen.CmdData) -> int:
         g.close()
 
     if get_sz:
-        ugen.write(str(pl.Path(uconst.HIST_FL).stat().st_size) + "\n")
+        ugen.write(str(pl.Path(ucon.HIST_FL).stat().st_size) + "\n")
 
     # NOTE: This is useless as of now, because a condition added above returns
     # immediately if there are no flags

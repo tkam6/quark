@@ -4,7 +4,7 @@ import pkgutil as pu
 import types
 import typing as ty
 
-from src.utils import consts as uconst
+from src.utils import consts as ucon
 from src.utils import err_codes as uerr
 from src.utils import gen as ugen
 
@@ -79,7 +79,7 @@ def run(data: ugen.CmdData) -> int:
     for arg in data.args:
         op_arg_local_buf = []
 
-        for mod_fl in pu.iter_modules([uconst.BUILTIN_PTH]):
+        for mod_fl in pu.iter_modules([ucon.BUILTIN_PTH]):
             if mod_fl.name == "__init__":
                 continue
             if mod_fl.name != arg:

@@ -2,13 +2,13 @@ import math
 import os
 import typing as ty
 
-from src.utils import consts as uconst
+from src.utils import consts as ucon
 from src.utils import err_codes as uerr
 from src.utils import gen as ugen
 
 if ty.TYPE_CHECKING:
     from src.intrpr import cmd_reslvr as icres
-    from src.intrpr import internals as iint
+    from src.intrpr import intl as iint
 
 CMD_NM = __name__.split(".")[-1]
 
@@ -75,7 +75,7 @@ def cons_detailed_help_str(
     details_str = []
     max_param_len = 0
     max_sgl_ln_param_len = 10
-    tab = "\t".expandtabs(uconst.TAB_SZ)
+    tab = "\t".expandtabs(ucon.TAB_SZ)
 
     # To determine maximum length of arguments, options and flags
     for i in help_obj.details:
