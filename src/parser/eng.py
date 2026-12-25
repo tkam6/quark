@@ -255,6 +255,7 @@ class Parser:
         idx = self._skip_ws(ln, ln_len, idx)
 
         while idx < ln_len:
+            # Left operand check of current operator
             if not simp_cmd.params:
                 ugen.err_Q(f"Expected simple command at pos {idx + 1}")
                 return uerr.RC.EXPD_SIMP_CMD
@@ -286,6 +287,7 @@ class Parser:
                 return simp_cmd
 
             # SYNTAX ERRORS
+            # Right operand check for current operator
             if isinstance(op, past.RedirSTDOUT) and not simp_cmd.params:
                 ugen.err_Q(f"Expected STDOUT redirect parameter at pos {idx + 1}")
                 return uerr.RC.EXPD_STDOUT_REDIRN_PARAM

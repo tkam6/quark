@@ -30,7 +30,8 @@ test:
 lint:
 	$(PYTHON) -m ruff check --color=always ./src/ ./dev/ ./tests/
 
-check: lint test
+check:
+	@$(MAKE) --no-print-directory -k lint test
 
 clean:
 	rm -rf ./build/ ./tmp/ ./.ruff_cache/
