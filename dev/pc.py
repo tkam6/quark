@@ -410,11 +410,12 @@ def main() -> None:
     debug(f"final config: {config}")
 
     # not sys.executable as it'll point to current prog when compiled
-    python_xble = sh.which("python3")
-    if python_xble is None:
-        fatal("cannot find Python", ret=RC.NO_PYTHON)
-    python_xble_disp = condense_path(python_xble)
-    info(f"using Python binary {python_xble_disp}")
+    #python_xble = sh.which("python3")
+    #if python_xble is None:
+    #    fatal("cannot find Python", ret=RC.NO_PYTHON)
+    #python_xble_disp = condense_path(python_xble)
+    #info(f"using Python binary {python_xble_disp}")
+    python_xble = sys.executable
 
     # input file
     file = config.file

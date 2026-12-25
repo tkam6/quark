@@ -1,11 +1,37 @@
-run: ./dev/pc.py ./src/main.py
-	./dev/pc.py -r
+.PHONY: all help run-src run build release debug test lint check clean
 
-build: ./dev/pc.py ./src/main.py
-	./dev/pc.py
+PYTHON ?= $(shell which python3)
+PC := $(PYTHON) -BOO ./dev/pc.py
+PC_ARGS ?=
 
-release: ./dev/pc.py ./src/main.py
-	./dev/pc.py -e release
+all: build
 
-debug: ./dev/pc.py ./src/main.py
-	./dev/pc.py -e debug
+help:
+	@grep -E '^[a-z-]+:.*' $(lastword $(MAKEFILE_LIST))
+
+run-src:
+	$(PYTHON) -BOO ./src/main.py $(ARGS)
+
+run:
+	$(PC) -r $(PC_ARGS)
+
+build: test
+	$(PC) $(PC_ARGS)
+
+release: test
+	$(PC) -e release $(PC_ARGS)
+
+debug: test
+	$(PC) -e debug $(PC_ARGS)
+
+test:
+	$(PYTHON) -m unittest discover -s ./tests/ -v
+
+lint:
+	$(PYTHON) -m ruff check --color=always ./src/ ./dev/ ./tests/
+
+check: lint test
+
+clean:
+	rm -rf ./build/ ./tmp/ ./.ruff_cache/
+	find ./src/ ./dev/ ./tests/ -name __pycache__ -type d -prune -exec rm -rf {} +
