@@ -3,9 +3,9 @@ force = true
 quiet = true
 file = "./src/main.py"
 #output-filename = "quark"
-full-directories = ["./src/py/"]
+full-directories = ["./src/ext/"]
 raw-files = ["./src/cfg.py"]
-packages = ["intrpr.builtin_cmds"]
+packages = ["intrpr.builtins"]
 
 [release]
 force = true
@@ -13,15 +13,15 @@ quiet = true
 lto = true
 file = "./src/main.py"
 #output-filename = "quark"
-full-directories = ["./src/py/"]
+full-directories = ["./src/ext/"]
 raw-files = ["./src/cfg.py"]
-packages = ["intrpr.builtin_cmds"]
+packages = ["intrpr.builtins"]
 
 [debug]
 force = true
 quiet = true
 file = "./src/main.py"
 #output-filename = "quark"
-full-directories = ["./src/py/"]
+full-directories = ["./src/ext/"]
 raw-files = ["./src/cfg.py"]
-packages = ["intrpr.builtin_cmds"]
+packages = ["intrpr.builtins"]

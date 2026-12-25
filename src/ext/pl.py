@@ -107,8 +107,8 @@ def cons_final_out_str(
             )
 
         cur_joined = field_sepr.join(cur)
-        # If no terminal size is available or output is not to TTY or length of
-        # whole line is less than total available columns, use whole line as it is
+        # If no terminal size available or output is not to TTY or len of whole
+        # line is less than total available cols, use whole line as it is
         if term_sz is None or not is_tty or len(cur_joined) <= term_sz.columns:
             final.append(cur_joined)
         # Otherwise, chop off
@@ -236,8 +236,8 @@ def run(data: ugen.CmdData) -> int:
                 if i < fields_len - 1 else field.upper()
             )
         tmp_joined = field_sepr.join(tmp) + "\n"
-        # If no terminal size is available or output is not to TTY or length of
-        # whole line is less than total available columns, use whole line as it is
+        # If no terminal size available or output is not to TTY or len of whole
+        # line is less than total available cols, use whole line as it is
         if (
             data.term_sz is None
             or not data.is_tty

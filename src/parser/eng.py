@@ -297,10 +297,10 @@ class Parser:
                 return uerr.RC.EXPD_SIMP_CMD
             elif isinstance(op, past.RedirSTDOUT) and len(simp_cmd.params) > 1:
                 ugen.err_Q(f"Unexpected STDOUT redirect parameter at pos {simp_cmd.params[1].start + 1}")
-                return uerr.RC.UNEXPD_STDOUT_PARAM_REDIRN
+                return uerr.RC.UNEXPD_STDOUT_REDIRN_PARAM
             elif isinstance(op, past.RedirSTDERR) and len(simp_cmd.params) > 1:
                 ugen.err_Q(f"Unexpected STDERR redirect parameter at pos {simp_cmd.params[1].start + 1}")
-                return uerr.RC.UNEXPD_STDERR_PARAM_REDIRN
+                return uerr.RC.UNEXPD_STDERR_REDIRN_PARAM
 
             simp_cmds.append(simp_cmd)
             idx = simp_cmd.params[-1].end if simp_cmd.params else idx
@@ -308,7 +308,13 @@ class Parser:
 
         return (past.CmdExpr(simp_cmds, ops), idx)
 
-    def get_cmd_seq(self, ln: str, usr_dir: str, pth: str, start: int = 0):
+    def get_cmd_seq(
+            self,
+            ln: str,
+            usr_dir: str,
+            pth: str,
+            start: int = 0,
+        ) -> past.CmdSeq | int:
         cmd_exprs: list[past.CmdExpr]
 
         ln_len = len(ln)

@@ -4,6 +4,7 @@ import unittest
 from src.parser import ast_nodes as past
 from src.parser import eng as peng
 from src.utils import err_codes as uerr
+from tests import common as tcom
 
 
 class ParserTests(unittest.TestCase):
@@ -11,11 +12,13 @@ class ParserTests(unittest.TestCase):
         self.parser = peng.Parser()
 
     def parse(self, txt: str) -> None:
-        return self.parser.get_cmd_seq(
-            txt,
-            usr_dir=os.path.join(os.sep, "tmp"),
-            pth=os.path.join(os.sep, "tmp"),
-        )
+        with tcom.capture_stderr() as stderr:
+            res = self.parser.get_cmd_seq(
+                txt,
+                usr_dir=os.path.join(os.sep, "tmp"),
+                pth=os.path.join(os.sep, "tmp"),
+            )
+        return res
 
     def test_empty_inp(self) -> None:
         res = self.parse("")
