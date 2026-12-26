@@ -492,7 +492,6 @@ def short_list_prn(
 
 
 def run(data: ugen.CmdData) -> int:
-    1/0
     err_code = uerr.RC.ALL_GOOD
     long_list = False
     inodes = False
