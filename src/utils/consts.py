@@ -31,19 +31,16 @@ class CfgValidVals:
 VER = "0.5"
 TAB_SZ = 2
 
-CFG_DEFAULTS = CfgDefaults()
-CFG_VALID_VALS = CfgValidVals()
-
 RUN_PTH = os.path.dirname(os.path.abspath(sys.argv[0]))
 BIN_PTH = os.path.join(RUN_PTH, "bin")
 USR_BIN_PTH = os.path.join(os.path.expanduser("~"), "bin")
 SYS_BIN_PTHS = (
-    os.path.join(os.sep, "usr", "bin"),
-    os.path.join(os.sep, "usr", "sbin"),
-    os.path.join(os.sep, "usr", "local", "bin"),
-    os.path.join(os.sep, "usr", "local", "sbin"),
-    os.path.join(os.sep, "bin"),
-    os.path.join(os.sep, "sbin"),
+    "/usr/bin",
+    "/usr/sbin",
+    "/usr/local/bin",
+    "/usr/local/sbin",
+    "/bin",
+    "/sbin",
 )
 EXT_PTH = os.path.join(RUN_PTH, "ext")
 USR_EXT_PTH = os.path.join(os.path.expanduser("~"), "ext")
@@ -74,8 +71,10 @@ ANSI_BOLD_YELLOW_4 = ANSI_BOLD + ANSI_YELLOW_4
 ANSI_ERASE_CUR_TO_EOL = "\x1b[0K"
 ANSI_ERASE_FULL_LN = "\x1b[2K"
 
-
 # For default prompt value
 usr = f"{ANSI_BLUE_4}!u{ANSI_RESET}"
 host = f"{ANSI_YELLOW_4}!h{ANSI_RESET}"
 cwd = f"{ANSI_GREEN_4}!P{ANSI_RESET}"
+
+CFG_DEFAULTS = CfgDefaults()
+CFG_VALID_VALS = CfgValidVals()

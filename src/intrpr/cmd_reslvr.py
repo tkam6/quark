@@ -79,7 +79,7 @@ class CmdReslvr:
             self,
             fl_stat: os.stat_result,
             fl_pth: str,
-            cache_entry: iint.CmdCacheEntry
+            cache_entry: iint.CmdCacheEntry,
         ) -> bool:
         return (
             fl_stat.st_mtime != cache_entry.mtime
@@ -119,6 +119,12 @@ class CmdReslvr:
                 cache_entry is not None
                 and not self._is_new_ld_reqd(fl_stat, str(fl), cache_entry)
             ):
+                # Gotta load the whole cached module once more, to ensure
+                # things in module scope are run.
+                # Without this, if you have, say a print statement in module
+                # scope, it won't run when run after the module being cached.
+                # Dunno if adding this will cause other problems.
+                cache_entry.spec.loader.exec_module(cache_entry.mod)
                 return cache_entry.mod
 
             mod_spec = ilu.spec_from_file_location(cmd, fl)
@@ -250,11 +256,11 @@ class CmdReslvr:
         return help_obj
 
     def get_ext_help(
-        self,
-        cmd: str,
-        ext_cached_cmds: dict[str, iint.CmdCacheEntry],
-        pths: tuple[str, ...]
-    ) -> ugen.HelpObj | int:
+            self,
+            cmd: str,
+            ext_cached_cmds: dict[str, iint.CmdCacheEntry],
+            pths: tuple[str, ...],
+        ) -> ugen.HelpObj | int:
         tmp_mod = self.ld_mod(cmd, ext_cached_cmds, pths)
         if isinstance(tmp_mod, int):
             return tmp_mod
@@ -275,11 +281,11 @@ class CmdReslvr:
         return cmd_fn, cmd_spec
 
     def get_ext_cmd(
-        self,
-        cmd: str,
-        pths: tuple[str],
-        ext_cached_cmds: dict[str, iint.CmdCacheEntry]
-    ) -> tuple[ty.Callable[[ugen.CmdData], int], ugen.CmdSpec] | int:
+            self,
+            cmd: str,
+            pths: tuple[str],
+            ext_cached_cmds: dict[str, iint.CmdCacheEntry],
+        ) -> tuple[ty.Callable[[ugen.CmdData], int], ugen.CmdSpec] | int:
         tmp_mod = self.ld_mod(cmd, ext_cached_cmds, pths)
         if isinstance(tmp_mod, int):
             return tmp_mod
