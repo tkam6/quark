@@ -1,4 +1,3 @@
-import dataclasses as dcs
 import os
 import sys
 import typing as ty
@@ -8,19 +7,43 @@ from src.parser import intl as pint
 if ty.TYPE_CHECKING:
     from src.intrpr import intl as iint
 
+
+class CfgDefaults:
+    def __init__(self) -> None:
+        self.PTH: tuple[str, ...] = (USR_EXT_PTH, *SYS_EXT_PTHS, EXT_PTH)
+        self.ALIASES: dict[str, str] = {}
+        self.LN_MODE: str = "emacs"
+
+    @staticmethod
+    def PROMPT(intrpr_vars: "iint.IntrprTbl") -> str:
+        if intrpr_vars["LAST_RET"] != 0:
+            err = f"{ANSI_RED_4}•!?{ANSI_RESET}"
+        else:
+            err = f"{ANSI_GREEN_4}•{ANSI_RESET}"
+        return f"┌ {err} {usr}@{host} {cwd}\n└─❯ "
+
+
+class CfgValidVals:
+    def __init__(self) -> None:
+        self.LN_MODE = {"emacs", "vi", "raw"}
+
+
 VER = "0.5"
 TAB_SZ = 2
+
+CFG_DEFAULTS = CfgDefaults()
+CFG_VALID_VALS = CfgValidVals()
 
 RUN_PTH = os.path.dirname(os.path.abspath(sys.argv[0]))
 BIN_PTH = os.path.join(RUN_PTH, "bin")
 USR_BIN_PTH = os.path.join(os.path.expanduser("~"), "bin")
 SYS_BIN_PTHS = (
-    "/usr/bin",
-    "/usr/sbin",
-    "/usr/local/bin",
-    "/usr/local/sbin",
-    "/bin",
-    "/sbin",
+    os.path.join(os.sep, "usr", "bin"),
+    os.path.join(os.sep, "usr", "sbin"),
+    os.path.join(os.sep, "usr", "local", "bin"),
+    os.path.join(os.sep, "usr", "local", "sbin"),
+    os.path.join(os.sep, "bin"),
+    os.path.join(os.sep, "sbin"),
 )
 EXT_PTH = os.path.join(RUN_PTH, "ext")
 USR_EXT_PTH = os.path.join(os.path.expanduser("~"), "ext")
@@ -56,21 +79,3 @@ ANSI_ERASE_FULL_LN = "\x1b[2K"
 usr = f"{ANSI_BLUE_4}!u{ANSI_RESET}"
 host = f"{ANSI_YELLOW_4}!h{ANSI_RESET}"
 cwd = f"{ANSI_GREEN_4}!P{ANSI_RESET}"
-
-
-class Defaults:
-    PTH = (USR_EXT_PTH, *SYS_EXT_PTHS, EXT_PTH)
-    ALIASES = dcs.field(default_factory=dict)
-    LN_MODE = "emacs"
-
-    @staticmethod
-    def PROMPT(intrpr_vars: "iint.IntrprTbl") -> str:
-        if intrpr_vars["LAST_RET"] != 0:
-            err = f"{ANSI_RED_4}•!?{ANSI_RESET}"
-        else:
-            err = f"{ANSI_GREEN_4}•{ANSI_RESET}"
-        return f"┌ {err} {usr}@{host} {cwd}\n└─❯ "
-
-
-class ValidVals:
-    LN_MODE = dcs.field(default_factory=lambda: {"emacs", "vi", "raw"})

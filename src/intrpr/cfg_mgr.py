@@ -10,11 +10,12 @@ if ty.TYPE_CHECKING:
     from src.intrpr import intl as iint
 
 
-class Cfg(ty.NamedTuple):
-    prompt: "str | ty.Callable[[iint.IntrprTbl], str]"
-    pth: tuple[str, ...]
-    aliases: dict[str, str]
-    ln_mode: str
+class Cfg:
+    def __init__(self) -> None:
+        self.prompt = ucon.CFG_DEFAULTS.PROMPT
+        self.pth = ucon.CFG_DEFAULTS.PTH
+        self.aliases = ucon.CFG_DEFAULTS.ALIASES
+        self.ln_mode = ucon.CFG_DEFAULTS.LN_MODE
 
 
 def sandbox_runpy(fl: str) -> dict[str, ty.Any] | int:
@@ -71,32 +72,26 @@ def get_cfg(cfg_fl: str | None) -> Cfg:
               else default values.
     :rtype: Cfg
     """
-    aliases: dict[str, str]
-
-    ln_mode = ucon.Defaults.LN_MODE
-    prompt = ucon.Defaults.PROMPT
-    pth = ucon.Defaults.PTH
-    aliases = {}
-
-    cfg = sandbox_runpy(ucon.CFG_FL if cfg_fl is None else cfg_fl)
-    if isinstance(cfg, int):
+    cfg = Cfg()
+    sandbox_dict = sandbox_runpy(ucon.CFG_FL if cfg_fl is None else cfg_fl)
+    if isinstance(sandbox_dict, int):
         if cfg_fl is None:
-            return Cfg(ln_mode=ln_mode, prompt=prompt, pth=pth, aliases=aliases)
-        if cfg == uerr.RC.CFG_FL_404:
+            return cfg
+        if sandbox_dict == uerr.RC.CFG_FL_404:
             ugen.fatal_Q(f"Cannot locate config: {cfg_fl!r}", ret=uerr.RC.MP_FL_404)
-        elif cfg == uerr.RC.CFG_PERM_DENIED:
+        elif sandbox_dict == uerr.RC.CFG_PERM_DENIED:
             ugen.fatal_Q(f"Access denied to config: {cfg_fl!r}", ret=uerr.RC.MP_PERM_DENIED)
-        elif cfg == uerr.RC.CFG_IS_A_DIR:
+        elif sandbox_dict == uerr.RC.CFG_IS_A_DIR:
             ugen.fatal_Q(f"Config is a directory: {cfg_fl!r}", ret=uerr.RC.MP_IS_A_DIR)
-        elif cfg == uerr.RC.CFG_OS_ERR:
+        elif sandbox_dict == uerr.RC.CFG_OS_ERR:
             ugen.fatal_Q(f"Cannot load custom config (OS error): {cfg_fl!r}", ret=uerr.RC.MP_OS_ERR)
-        elif cfg == uerr.RC.CFG_DECODE_ERR:
+        elif sandbox_dict == uerr.RC.CFG_DECODE_ERR:
             ugen.fatal_Q(f"Config does not appear to contain text: {cfg_fl!r}", ret=uerr.RC.MP_DECODE_ERR)
-        elif cfg == uerr.RC.CFG_SYN_ERR:
+        elif sandbox_dict == uerr.RC.CFG_SYN_ERR:
             ugen.fatal_Q(f"Syntax error in config: {cfg_fl!r}", ret=uerr.RC.MP_DECODE_ERR)
 
-    for key in cfg:
-        val = cfg[key]
+    for key in sandbox_dict:
+        val = sandbox_dict[key]
         # To continue outer loop when checking iterable values
         valid_val = True
 
@@ -105,7 +100,7 @@ def get_cfg(cfg_fl: str | None) -> Cfg:
             if not (isinstance(val, str) or callable(val)):
                 err_typ_repo(key, expd_typs=(str, callable), got_typ=type(val))
                 continue
-            prompt = val
+            cfg.prompt = val
 
         # Tuple of strings for PATH variable
         elif key == "PTH":
@@ -119,7 +114,7 @@ def get_cfg(cfg_fl: str | None) -> Cfg:
                     break
             if not valid_val:
                 continue
-            pth = val
+            cfg.pth = val
 
         # Dict of string: string pairs for aliases
         elif key == "ALIASES":
@@ -128,20 +123,20 @@ def get_cfg(cfg_fl: str | None) -> Cfg:
                 continue
             for k, v in val.items():
                 if not isinstance(k, str) or not isinstance(v, str):
-                    ugen.err_Q(f"Expected 'str: str' values in value of {key}")
+                    ugen.err_Q(f"Expected 'str: str' values in value of {key!r}")
                     valid_val = False
                     break
             if not valid_val:
                 continue
-            aliases = val
+            cfg.aliases = val
 
         elif key == "LN_MODE":
             if not isinstance(val, str):
                 err_typ_repo(key, expd_typs=(str,), got_typ=type(val))
                 continue
-            if val not in ucon.ValidVals.LN_MODE:
-                ugen.err_Q(f"Invalid line mode: '{val}'")
+            if val not in ucon.CFG_VALID_VALS.LN_MODE:
+                ugen.err_Q(f"Invalid line mode: {val!r}")
                 break
-            ln_mode = val
+            cfg.ln_mode = val
 
-    return Cfg(ln_mode=ln_mode, prompt=prompt, pth=pth, aliases=aliases)
+    return cfg

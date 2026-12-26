@@ -1,6 +1,7 @@
 import os
 import platform as pf
 import re
+import traceback as tb
 import typing as ty
 
 from src.intrpr import intl as iint
@@ -15,7 +16,7 @@ def reslv_prompt_var(
     intrpr_obj: "ieng.Intrpr",
     prompt: ty.Callable[[iint.IntrprTbl], ty.Any] | str,
 ) -> str:
-    dflt_prompt = ucon.Defaults.PROMPT(intrpr_obj.intrpr_vars)
+    dflt_prompt = ucon.CFG_DEFAULTS.PROMPT(intrpr_obj.intrpr_vars)
 
     if isinstance(prompt, str):
         prompt_str = prompt
@@ -23,7 +24,10 @@ def reslv_prompt_var(
         try:
             prompt_str = prompt(intrpr_obj.intrpr_vars)
         except Exception as e:
-            ugen.crit_Q(f"Errant prompt function; {e.__class__.__name__}")
+            ugen.crit_Q(
+                f"Errant prompt function; {e.__class__.__name__}",
+                exc_txt=tb.format_exc(),
+            )
             prompt_str = dflt_prompt
         if not isinstance(prompt_str, str):
             ugen.crit_Q(
@@ -45,7 +49,7 @@ def reslv_prompt(
     # Pretty bad design, I guess, handling the None case for variable
     # prompt in this method, but I don't want to clutter up the main file
     if prompt_obj is None:
-        prompt_obj = ucon.Defaults.PROMPT
+        prompt_obj = ucon.CFG_DEFAULTS.PROMPT
 
     prompt = reslv_prompt_var(intrpr_obj, prompt_obj)
     len_prompt = len(prompt)
@@ -67,7 +71,7 @@ def reslv_prompt(
                     "Lone '!' in prompt variable; falling back to default prompt",
                 )
                 intrpr_obj._last_bad_prompt_obj = prompt_obj
-            return reslv_prompt(intrpr_obj, ucon.Defaults.PROMPT)
+            return reslv_prompt(intrpr_obj, ucon.CFG_DEFAULTS.PROMPT)
 
         nxt_chr = prompt[i + 1]
 
@@ -134,6 +138,6 @@ def reslv_prompt(
                     f"Invalid prompt substitution symbol: '!{nxt_chr}'; falling back to default prompt"
                 )
                 intrpr_obj._last_bad_prompt_obj = prompt_obj
-            return reslv_prompt(intrpr_obj, ucon.Defaults.PROMPT)
+            return reslv_prompt(intrpr_obj, ucon.CFG_DEFAULTS.PROMPT)
 
     return final_prompt

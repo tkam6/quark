@@ -19,7 +19,7 @@ class CmdReslvr:
     def __init__(
             self,
             ext_cached_cmds: dict[str, iint.CmdCacheEntry],
-            debug_time_expo: int
+            debug_time_expo: int,
         ) -> None:
 
         self.builtin_cmds: dict[
@@ -39,10 +39,10 @@ class CmdReslvr:
         return ugen.fmt_t_ns(self.debug_time_expo, ns)
 
     def _compu_fl_hash(
-        self,
-        fl_pth: str,
-        buf_sz: int = 65536     # 64KiB chunks
-    ) -> str | int:
+            self,
+            fl_pth: str,
+            buf_sz: int = 65536,    # 64KiB chunks
+        ) -> str | int:
         ugen.info_Q(ugen.fmt_i_stmt("module provided for hash", fl_pth))
         # DEBUG: Hash time start
         _t_hash = time.perf_counter_ns()
@@ -69,18 +69,18 @@ class CmdReslvr:
             ugen.fmt_d_stmt(
                 "time",
                 f"file hash {os.path.splitext(os.path.basename(fl_pth))[0]!r}",
-                self.fmt_t_ns(_t_hash)
+                self.fmt_t_ns(_t_hash),
             )
         )
         ugen.info_Q(ugen.fmt_i_stmt("file hash", fl_hash))
         return fl_hash
 
     def _is_new_ld_reqd(
-        self,
-        fl_stat: os.stat_result,
-        fl_pth: str,
-        cache_entry: iint.CmdCacheEntry
-    ) -> bool:
+            self,
+            fl_stat: os.stat_result,
+            fl_pth: str,
+            cache_entry: iint.CmdCacheEntry
+        ) -> bool:
         return (
             fl_stat.st_mtime != cache_entry.mtime
             or fl_stat.st_size != cache_entry.sz
@@ -89,11 +89,11 @@ class CmdReslvr:
         )
 
     def ld_mod(
-        self,
-        cmd: str,
-        ext_cached_cmds: dict[str, iint.CmdCacheEntry],
-        dir_pths: tuple[str],
-    ) -> types.ModuleType | int:
+            self,
+            cmd: str,
+            ext_cached_cmds: dict[str, iint.CmdCacheEntry],
+            dir_pths: tuple[str],
+        ) -> types.ModuleType | int:
         fl: pl.Path
 
         if "/" in cmd or "\0" in cmd:
@@ -148,7 +148,7 @@ class CmdReslvr:
                 ugen.crit_Q(
                     f"Loading {cmd!r} raised {e.__class__.__name__}",
                     exc_txt=(f"(resolver) Loading {cmd!r} raised:\n"
-                             f"{tb.format_exc()}")
+                             f"{tb.format_exc()}"),
                 )
                 return uerr.RC.CANT_LD_CMD_MOD
             # except RecursionError:
@@ -165,7 +165,7 @@ class CmdReslvr:
                 str(fl),
                 self._compu_fl_hash(str(fl)),
                 fl_stat.st_size,
-                fl_stat.st_mtime
+                fl_stat.st_mtime,
             )
 
             # DEBUG: Module load time end
@@ -174,8 +174,8 @@ class CmdReslvr:
                 ugen.fmt_d_stmt(
                     "time",
                     f"load mod {cmd!r}",
-                    self.fmt_t_ns(_t_mod_ld)
-                )
+                    self.fmt_t_ns(_t_mod_ld),
+                ),
             )
 
             return cmd_mod

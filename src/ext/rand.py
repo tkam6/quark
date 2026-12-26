@@ -8,6 +8,7 @@ from src.utils import gen as ugen
 CMD_NM = __name__.split(".")[-1]
 print(CMD_NM)
 
+
 HELP = ugen.HelpObj(
     usage=f"{CMD_NM} [opt ...] [flag]",
     summary="Get a random number",

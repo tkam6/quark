@@ -55,10 +55,7 @@ OPTS = ugen.Opts({
         ("-f", "--file-log-level"),
         ("[NOT IMPLEMENTED] In progress...",),
     ),
-    "ALTERNATE-CONFIG": (
-        ("--config",),
-        ("[NOT IMPLEMENTED] In progress...",),
-    ),
+    "ALTERNATE-CONFIG": (("--config",), ("Use an alternate config",)),
     "EXECUTE-LINE": (("-e", "--execute"), ("[NOT IMPLEMENTED] In progress...",)),
 })
 FLAGS = ugen.Flags({
@@ -150,6 +147,7 @@ class MainProgParsed:
     stderr_ansi: bool = False
     log_lvl: int = leng.LogLvls.WARN
     debug_time_expo: int = 6
+    no_cfg: bool = False
     cfg_fl: str | None = None
     fl: str | None = None
 
@@ -194,6 +192,8 @@ def parse_argv(cfg: MainProgParsed, passed_params: list[str]) -> MainProgParsed:
             cfg.stdout_ansi = True
         elif param in FLAGS.get_flags("STDERR-ANSI"):
             cfg.stderr_ansi = True
+        elif param in FLAGS.get_flags("NO-CONFIG"):
+            cfg.no_cfg = True
         elif param in all_flags_flat:
             ugen.fatal_Q(
                 "Did you try to use an unimplemented flag, you bloody cunt?",
@@ -289,7 +289,7 @@ def main() -> None:
             src="log",
             lhs=f"opened log file {ugen.condense_pth(ucon.LOG_FL)}",
         ))
-        cfg = cmgr.get_cfg(parsed.cfg_fl)
+        cfg = cmgr.Cfg() if parsed.no_cfg else cmgr.get_cfg(parsed.cfg_fl)
         intrpr = ieng.Intrpr(
             cfg=cfg,
             pre_ld_ext_cmds=parsed.pre_ld_ext_cmds,
@@ -372,7 +372,7 @@ def main() -> None:
                 except ugen.UnkVarErr:
                     if not prompt_404_warned:
                         ugen.warn_Q("PROMPT not found; using default")
-                    prompt = ucon.Defaults.PROMPT
+                    prompt = ucon.CFG_DEFAULTS.PROMPT
                     prompt_404_warned = True
 
                 cwd_probs = True
