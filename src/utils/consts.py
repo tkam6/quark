@@ -78,3 +78,5 @@ cwd = f"{ANSI_GREEN_4}!P{ANSI_RESET}"
 
 CFG_DEFAULTS = CfgDefaults()
 CFG_VALID_VALS = CfgValidVals()
+
+LOG_MSG_SEP = "=" * 79

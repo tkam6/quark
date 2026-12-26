@@ -5,6 +5,7 @@ import io
 import os
 import typing as ty
 
+from src.utils import consts as ucon
 from src.utils import gen as ugen
 
 
@@ -44,18 +45,24 @@ class Lgr:
         if lvl < self.lvl:
             return
 
-        os.write(
-            self.fl_num,
-            (
-                (f"{"=" * 79}\n" if self.is_fl_lgr else "")
-                + (f"{dt.datetime.now().astimezone().isoformat()}\n" if self.is_fl_lgr else "")
-                + (fmting if fmting is not None else "")
-                + ERR_HEADER_MAP[lvl]
+        if self.is_fl_lgr:
+            iso_dt = dt.datetime.now().astimezone().isoformat()
+            to_wrt = "\n".join((
+                ucon.LOG_MSG_SEP,
+                iso_dt,
+                f"Severity: {ERR_HEADER_MAP[lvl]}",
+                msg,
+            )) + "\n"
+        else:
+            to_wrt = (
+                (fmting if fmting is not None else "")
+                + ERR_HEADER_MAP[lvl][0]
                 + self.src
                 + (ugen.S.reset if fmting is not None else "")
                 + f" {msg}\n"
-            ).encode(),
-        )
+            )
+
+        os.write(self.fl_num, to_wrt.encode())
 
     def debug(self, msg: str) -> None:
         self._log(msg, LogLvls.DEBUG, fmting=ugen.S.bold)
@@ -84,10 +91,10 @@ class LgrVessel(ty.NamedTuple):
 
 ERR_HEADER_MAP: dict[int, str]
 ERR_HEADER_MAP = {
-    LogLvls.DEBUG: "D",
-    LogLvls.INFO : "I",
-    LogLvls.WARN : "W",
-    LogLvls.ERR  : "E",
-    LogLvls.CRIT : "C",
-    LogLvls.FATAL: "F"
+    LogLvls.DEBUG: "DEBUG",
+    LogLvls.INFO : "INFORMATION",
+    LogLvls.WARN : "WARNING",
+    LogLvls.ERR  : "ERROW",
+    LogLvls.CRIT : "CRITICAL",
+    LogLvls.FATAL: "FATAL",
 }
