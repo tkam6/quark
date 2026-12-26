@@ -25,6 +25,13 @@ error code returned will be 0. Do `ls -l ~/Downloads/; a`, then the error code
 will be 200. Removing the unknown command (`a`) will still leave the error code
 at 200. `ls -l ~/Downloads/;` after this still leaves the error code at 200.
 
+### Logger (src/logger)
+
+- Weird problem: run the program, and with the program running, the log file is
+modified (even just writing it once more) with Neovim/Vim. The program can no
+longer write to the file. I tried to do the modification by another means,
+which was `echo -n >./src/quark.log`. But that didn't produce this problem.
+
 ## Utilities
 
 ## Command modules

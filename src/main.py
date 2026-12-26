@@ -276,9 +276,9 @@ def main() -> None:
         parsed = parse_argv(MainProgParsed(), sys.argv[1 :])
         log_fd =  open(ucon.LOG_FL, "a")
         lgrs = leng.LgrVessel(
-            leng.Lgr("lgr_c", "C", parsed.log_lvl, sys.stderr),
-            leng.Lgr("lgr_q", "Q", parsed.log_lvl, sys.stderr),
-            leng.Lgr("fl_lgr", "F", leng.LogLvls.CRIT, log_fd)
+            leng.Lgr("lgr_c", "C", parsed.log_lvl, sys.stderr, is_fl_lgr=False),
+            leng.Lgr("lgr_q", "Q", parsed.log_lvl, sys.stderr, is_fl_lgr=False),
+            leng.Lgr("fl_lgr", "F", leng.LogLvls.CRIT, log_fd, is_fl_lgr=True),
         )
         # Recommended not to put any debug, info or warning statements above
         # this, because even though those functions can handle loggers not

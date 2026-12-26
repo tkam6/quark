@@ -1,4 +1,5 @@
 import atexit
+import datetime as dt
 import enum
 import io
 import os
@@ -29,21 +30,26 @@ class Lgr:
         src: str,
         lvl: int,
         stream: io.TextIOBase,
+        is_fl_lgr: bool,
     ) -> None:
         self.nm = nm
         self.src = src
         self.lvl = lvl
         self.stream = stream
         self.fl_num = self.stream.fileno()
+        self.is_fl_lgr = is_fl_lgr
         atexit.register(self.stream.close)
 
     def _log(self, msg: str, lvl: int, fmting: str | None = None) -> None:
         if lvl < self.lvl:
             return
+
         os.write(
             self.fl_num,
             (
-                (fmting if fmting is not None else "")
+                (f"{"=" * 79}\n" if self.is_fl_lgr else "")
+                + (f"{dt.datetime.now().astimezone().isoformat()}\n" if self.is_fl_lgr else "")
+                + (fmting if fmting is not None else "")
                 + ERR_HEADER_MAP[lvl]
                 + self.src
                 + (ugen.S.reset if fmting is not None else "")
