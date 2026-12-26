@@ -56,17 +56,30 @@ OPTS = ugen.Opts({
         ("[NOT IMPLEMENTED] In progress...",),
     ),
     "ALTERNATE-CONFIG": (
-        ("-c", "--config"),
+        ("--config",),
         ("[NOT IMPLEMENTED] In progress...",),
     ),
+    "EXECUTE-LINE": (("-e", "--execute"), ("[NOT IMPLEMENTED] In progress...",)),
 })
 FLAGS = ugen.Flags({
     "HELP": (("-h", "--help"), ("Display help text",)),
     "VERSION": (("-v", "--version"), ("Display program version",)),
-    "LOAD-EXTERNAL": (("-p", "--preload-external"), ("Load all external commands on startup",)),
-    "NO-CONFIG": (("-C", "--no-config"), ("[NOT IMPLEMENTED] In progress...",)),
-    "STDERR-ANSI": (("-e", "--preserve-stderr-ANSI"), ("Preserve ANSI codes in STDERR redirects",)),
-    "STDOUT-ANSI": (("-o", "--preserve-stdout-ANSI"), ("Preserve ANSI codes in STDOUT redirects",)),
+    "LOAD-EXTERNAL": (
+        ("-p", "--preload-external"),
+        ("Load all external commands on startup",),
+    ),
+    "NO-CONFIG": (
+        ("-C", "--no-config"),
+        ("[NOT IMPLEMENTED] In progress...",),
+    ),
+    "STDERR-ANSI": (
+        ("--preserve-stderr-ANSI",),
+        ("Preserve ANSI codes in STDERR redirects",),
+    ),
+    "STDOUT-ANSI": (
+        ("--preserve-stdout-ANSI",),
+        ("Preserve ANSI codes in STDOUT redirects",),
+    ),
 })
 
 
@@ -80,7 +93,7 @@ def prn_help():
 
     # Maximum allowed length of header for in-line
     MAX_HEADER_COL_WID = 12
-    # Compulsory padding between in-line header and description
+    # Compulsory padding b/w in-line header and description
     HEADER_DESC_PADDING = 4
     # Maximum length of all headers
     max_len = max((len(header) for header in all_args + all_opts + all_flags), default=0)
@@ -137,6 +150,7 @@ class MainProgParsed:
     stderr_ansi: bool = False
     log_lvl: int = leng.LogLvls.WARN
     debug_time_expo: int = 6
+    cfg_fl: str | None = None
     fl: str | None = None
 
 
@@ -145,6 +159,8 @@ def parse_argv(cfg: MainProgParsed, passed_params: list[str]) -> MainProgParsed:
     parse_opts_flags = True
     args = []
     idx = 0
+    all_flags_flat = [j for i in FLAGS.get_all_flags() for j in i]
+    all_opts_flat = [j for i in OPTS.get_all_opts() for j in i]
 
     while idx < len(params):
         param = params[idx]
@@ -158,7 +174,10 @@ def parse_argv(cfg: MainProgParsed, passed_params: list[str]) -> MainProgParsed:
             continue
         if param not in OPTS and param not in FLAGS:
             if [i for i in param[1 :] if f"-{i}" not in FLAGS]:
-                ugen.fatal_Q(f"Unknown parameter: '{param}'", ret=uerr.RC.MP_UNK_TOK)
+                ugen.fatal_Q(
+                    f"Unknown parameter: {param!r}",
+                    ret=uerr.RC.MP_UNK_TOK,
+                )
             params[idx : idx + 1] = [f"-{i}" for i in param[1 :]]
             continue
 
@@ -175,9 +194,14 @@ def parse_argv(cfg: MainProgParsed, passed_params: list[str]) -> MainProgParsed:
             cfg.stdout_ansi = True
         elif param in FLAGS.get_flags("STDERR-ANSI"):
             cfg.stderr_ansi = True
+        elif param in all_flags_flat:
+            ugen.fatal_Q(
+                "Did you try to use an unimplemented flag, you bloody cunt?",
+                ret=uerr.RC.MP_NOT_IMPLMTD,
+            )
         # Options after this, hence check if value is present
         elif idx >= len(params) - 1:
-            ugen.err_Q(f"Expected value for '{param}'")
+            ugen.err_Q(f"Expected value for {param!r}")
             sys.exit(uerr.RC.MP_EXPD_VAL_OPT)
         # Options
         elif param in OPTS.get_opts("LINE-MODE"):
@@ -219,9 +243,18 @@ def parse_argv(cfg: MainProgParsed, passed_params: list[str]) -> MainProgParsed:
                 ugen.err_Q(f"Invalid value for {param!r}: {val!r}")
                 sys.exit(uerr.RC.MP_INV_VAL)
             idx += 1
+        elif param in OPTS.get_opts("ALTERNATE-CONFIG"):
+            val = params[idx + 1]
+            cfg.cfg_fl = val
+            idx += 1
+        elif param in all_opts_flat:
+            ugen.fatal_Q(
+                "Did you try to use an unimplemented option, you bloody cunt?",
+                ret=uerr.RC.MP_NOT_IMPLMTD,
+            )
         # Not needed, but let it be there
         else:
-            ugen.err_Q(f"Unknown parameter: '{param}'")
+            ugen.err_Q(f"Unknown parameter: {param!r}")
             sys.exit(uerr.RC.MP_UNK_TOK)
 
         idx += 1
@@ -256,7 +289,7 @@ def main() -> None:
             src="log",
             lhs=f"opened log file {ugen.condense_pth(ucon.LOG_FL)}",
         ))
-        cfg = cmgr.get_cfg()
+        cfg = cmgr.get_cfg(parsed.cfg_fl)
         intrpr = ieng.Intrpr(
             cfg=cfg,
             pre_ld_ext_cmds=parsed.pre_ld_ext_cmds,
@@ -297,6 +330,7 @@ def main() -> None:
             with open(parsed.fl) as f:
                 data = f.read()
         except FileNotFoundError:
+            print(parsed.cfg_fl)
             ugen.fatal_Q(f"No such file: {parsed.fl!r}", ret=uerr.RC.MP_FL_404)
         except PermissionError:
             ugen.fatal_Q(f"Access denied: {parsed.fl!r}", ret=uerr.RC.MP_PERM_DENIED)

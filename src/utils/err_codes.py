@@ -28,9 +28,19 @@ class RC(enum.IntEnum):
     MP_OS_ERR = enum.auto()
     MP_DECODE_ERR = enum.auto()
     MP_UNHDLD_EXC = enum.auto()
+    MP_NOT_IMPLMTD = enum.auto()
 
-    UNK_ERR = enum.auto(10)
+    UNK_ERR = enum.auto(20)
     UNK_FATAL = enum.auto()
+
+    # CONFIG ERRORS
+    CFG_INV_TYP = enum.auto(30)
+    CFG_FL_404 = enum.auto()
+    CFG_PERM_DENIED = enum.auto()
+    CFG_IS_A_DIR = enum.auto()
+    CFG_OS_ERR = enum.auto()
+    CFG_DECODE_ERR = enum.auto()
+    CFG_SYN_ERR = enum.auto()
 
     BEAUTY_OVERLD = enum.auto(50)
 
@@ -109,9 +119,6 @@ class RC(enum.IntEnum):
     INV_VAL_OPT = enum.auto()
     DECODE_ERR = enum.auto()
     INT_OVERFLOW = enum.auto()
-
-    # CONFIG ERRORS
-    CFG_INV_TYP = enum.auto(500)
 
     # TMP
     PLACEHOLDER = enum.auto(10000)
