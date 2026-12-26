@@ -197,6 +197,7 @@ class CmdData(ty.NamedTuple):
     is_tty: bool
     stdin: str | None
     exec_fn: "ty.Callable[[ieng.Intrpr, str], int]"
+    cwd: str
 
 class CmdSpec(ty.NamedTuple):
     min_args: int

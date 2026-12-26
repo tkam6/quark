@@ -61,7 +61,7 @@ def run(data: ugen.CmdData) -> int:
                 return ERR_EXPO_OUTSIDE_RNG
 
     start = time.perf_counter_ns()
-    data.exec_fn(data.args[0])
+    data.exec_fn(data.args[0], data.cwd)
     elapsed = time.perf_counter_ns() - start
     unit = EXPO_UNIT_MAP.get(expo)
     if unit is None:

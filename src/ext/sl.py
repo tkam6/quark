@@ -15,5 +15,5 @@ def run(data: ugen.CmdData) -> int:
     err_code = uerr.RC.ALL_GOOD
     #1/0
     print("Hello from", os.getpid(), os.getgid())
-    data.exec_fn("sl")
+    data.exec_fn("sl", data.cwd)
     return err_code

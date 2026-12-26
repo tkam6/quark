@@ -330,7 +330,6 @@ def main() -> None:
             with open(parsed.fl) as f:
                 data = f.read()
         except FileNotFoundError:
-            print(parsed.cfg_fl)
             ugen.fatal_Q(f"No such file: {parsed.fl!r}", ret=uerr.RC.MP_FL_404)
         except PermissionError:
             ugen.fatal_Q(f"Access denied: {parsed.fl!r}", ret=uerr.RC.MP_PERM_DENIED)

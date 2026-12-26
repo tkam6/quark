@@ -513,6 +513,7 @@ class Intrpr:
             stdin: str,
             stdout_obj: io.TextIOBase,
             stderr_obj: io.TextIOBase,
+            cwd: str,
         ) -> iint.CmdCompdObj:
         tmp = iparam.classi_params(cmd_nm, params, cmd_spec)
         if isinstance(tmp, int):
@@ -545,6 +546,7 @@ class Intrpr:
             is_tty=is_tty,
             stdin=stdin,
             exec_fn=self.exec,
+            cwd=cwd,
         )
         return self.exec_cmd_fn(cmd_fn, cmd_src, data, stdout_obj, stderr_obj)
 
@@ -679,6 +681,7 @@ class Intrpr:
                     stdin,
                     stdout_obj,
                     stderr_obj,
+                    cwd,
                 )
                 err_code = err_code or res.err_code
             finally:

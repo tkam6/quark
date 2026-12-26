@@ -49,7 +49,7 @@ def run(data: ugen.CmdData) -> int:
 
     err = uerr.RC.ALL_GOOD
     for ln in fl_cntnt.splitlines():
-        tmp = data.exec_fn(ln)
+        tmp = data.exec_fn(ln, data.cwd)
         err = err or tmp
 
     err_code = uerr.RC.ALL_GOOD

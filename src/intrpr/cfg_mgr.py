@@ -95,7 +95,6 @@ def get_cfg(cfg_fl: str | None) -> Cfg:
         elif cfg == uerr.RC.CFG_SYN_ERR:
             ugen.fatal_Q(f"Syntax error in config: {cfg_fl!r}", ret=uerr.RC.MP_DECODE_ERR)
 
-    print(cfg)
     for key in cfg:
         val = cfg[key]
         # To continue outer loop when checking iterable values

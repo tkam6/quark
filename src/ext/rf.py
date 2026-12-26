@@ -53,7 +53,7 @@ def run(data: ugen.CmdData) -> int:
             return uerr.RC.OS_ERR
 
         for ln in fl_cntnt.splitlines():
-            tmp_code = data.exec_fn(ln, os.getcwd())
+            tmp_code = data.exec_fn(ln, data.cwd)
             err_code = err_code or tmp_code
 
     return err_code
